@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+<PropertyGroup><OutputType>WinExe</OutputType><TargetFramework>net8.0-windows</TargetFramework><UseWindowsForms>true</UseWindowsForms><AssemblyName>MidiLiveProBridge</AssemblyName></PropertyGroup>
+<ItemGroup>
+<EmbeddedResource Include="UniversalBridge.ps1" LogicalName="UniversalBridge.ps1" />
+<EmbeddedResource Include="MidiLiveProBridge.ps1" LogicalName="MidiLiveProBridge.ps1" />
+<EmbeddedResource Include="export_names.lua" LogicalName="export_names.lua" />
+</ItemGroup>
+</Project>
