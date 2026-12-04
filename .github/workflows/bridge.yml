@@ -10,15 +10,14 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Compile Windows launcher
-        shell: powershell
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Publish Windows executable
+        shell: pwsh
         run: |
-          New-Item -ItemType Directory -Force dist | Out-Null
-          $ErrorActionPreference = 'Stop'
-          $csc = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
-          $argsList = @('/nologo','/target:winexe','/platform:anycpu','/out:dist/MidiLiveProBridge.exe','/reference:System.Windows.Forms.dll','/resource:bridge/UniversalBridge.ps1,UniversalBridge.ps1','/resource:bridge/MidiLiveProBridge.ps1,MidiLiveProBridge.ps1','/resource:bridge/export_names.lua,export_names.lua','bridge/Launcher.cs')
-          & $csc @argsList
-          if ($LASTEXITCODE -ne 0) { throw "Compiler exit code $LASTEXITCODE" }
+          dotnet publish bridge/Bridge.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o dist
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           if (!(Test-Path dist/MidiLiveProBridge.exe)) { throw 'EXE missing' }
           Copy-Item bridge/export_names.lua,bridge/README.md dist/
       - uses: actions/upload-artifact@v4
