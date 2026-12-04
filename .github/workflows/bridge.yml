@@ -1,0 +1,24 @@
+name: Windows Bridge EXE
+on:
+  push:
+    paths:
+      - 'bridge/**'
+      - '.github/workflows/bridge.yml'
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile Windows launcher
+        shell: powershell
+        run: |
+          New-Item -ItemType Directory -Force dist | Out-Null
+          $csc = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
+          & $csc /nologo /target:winexe /platform:anycpu /out:dist/MidiLiveProBridge.exe /reference:System.Windows.Forms.dll /resource:bridge/UniversalBridge.ps1,UniversalBridge.ps1 /resource:bridge/MidiLiveProBridge.ps1,MidiLiveProBridge.ps1 /resource:bridge/export_names.lua,export_names.lua bridge/Launcher.cs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Copy-Item bridge/export_names.lua,bridge/README.md dist/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MidiLiveProBridge-Windows
+          path: dist/
